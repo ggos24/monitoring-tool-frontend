@@ -11,6 +11,7 @@ import {
 import type { Narrative, ScopeParam } from "@/lib/types";
 import { KickerLabel } from "@/components/ui/kicker-label";
 import { shownTotals, useCampaignHeadlines } from "@/components/dashboard/campaign-data";
+import { queryColor } from "./data";
 
 /**
  * What each query follows and how an article gets into it, for readers who
@@ -87,7 +88,10 @@ function QueryCard({
   const phrases = previewList(query.rules.key_phrases);
 
   return (
-    <article className="flex flex-col border border-border bg-card">
+    <article
+      className="print-keep flex flex-col border border-t-2 border-border bg-card"
+      style={{ borderTopColor: queryColor(index) }}
+    >
       <div className="p-5">
         <KickerLabel>
           Query {index + 1}

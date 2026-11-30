@@ -68,5 +68,8 @@ export function outletCount(counts: Map<string, number>, outlet: Outlet): number
   return outlet.domains.reduce((sum, d) => sum + (counts.get(d) ?? 0), 0);
 }
 
-/** Marks that tell the queries apart without a second colour ramp. */
-export const QUERY_MARK = ["opacity-100", "opacity-55", "opacity-25"];
+/** One colour per query (globals.css `--query-N`): identity, never a verdict. */
+const QUERY_COLORS = ["var(--query-1)", "var(--query-2)", "var(--query-3)"];
+export function queryColor(index: number): string {
+  return QUERY_COLORS[index % QUERY_COLORS.length];
+}

@@ -11,7 +11,7 @@ import { KickerLabel } from "@/components/ui/kicker-label";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ChangeBadge } from "@/components/dashboard/kpi-card";
 import { useCampaignCoverage } from "@/components/dashboard/campaign-data";
-import { QUERY_MARK, allOutlets, countsByDomain, outletCount, useOutletCounts, type Outlet } from "./data";
+import { allOutlets, countsByDomain, outletCount, queryColor, useOutletCounts, type Outlet } from "./data";
 
 type Row = Outlet & { total: number; perQuery: number[]; isNew: boolean };
 
@@ -103,8 +103,8 @@ export function MediaCoverage({
         <ul className="flex flex-wrap items-center gap-x-5 gap-y-1 font-mono text-[11px] text-text-secondary lg:ml-auto">
           {queries.map((q, i) => (
             <li key={q.id} className="flex items-center gap-2" title={q.name}>
-              <span aria-hidden className={cn("size-2 bg-foreground", QUERY_MARK[i % QUERY_MARK.length])} />
-              Query {i + 1}
+              <span aria-hidden className="size-2" style={{ background: queryColor(i) }} />
+              <span className="max-w-56 truncate">{q.name}</span>
             </li>
           ))}
           <li className="text-text-tertiary">dashed = no articles</li>
@@ -115,7 +115,7 @@ export function MediaCoverage({
         const withArticles = list.filter((r) => r.total > 0).length;
         const articles = list.reduce((sum, r) => sum + r.total, 0);
         return (
-          <div key={iso2} className="grid grid-cols-1 gap-3 border-t border-border p-5 lg:grid-cols-[11rem_minmax(0,1fr)]">
+          <div key={iso2} className="print-keep grid grid-cols-1 gap-3 border-t border-border p-5 lg:grid-cols-[11rem_minmax(0,1fr)]">
             <div className="font-mono text-[11px] text-text-tertiary">
               <div className="text-xs text-foreground">
                 <span aria-hidden className="mr-2">{iso2ToFlagEmoji(iso2)}</span>
@@ -143,7 +143,7 @@ function OutletTile({ row, max, queries }: { row: Row; max: number; queries: { i
   const empty = row.total === 0;
   const title = empty
     ? `${row.name}: no articles on our queries in this period`
-    : `${row.name}: ` + queries.map((_, i) => `query ${i + 1} — ${row.perQuery[i] ?? 0}`).join(", ");
+    : `${row.name}: ` + queries.map((q, i) => `${q.name} — ${row.perQuery[i] ?? 0}`).join("; ");
   return (
     <li
       title={title}
@@ -160,10 +160,10 @@ function OutletTile({ row, max, queries }: { row: Row; max: number; queries: { i
         <span className={cn("font-mono tabular-nums", !empty && "text-foreground")}>{empty ? "—" : row.total}</span>
       </div>
       {!empty && (
-        <div className="flex h-1 gap-px" style={{ width: `${Math.max(12, (100 * row.total) / max)}%` }} aria-hidden>
+        <div className="flex h-1.5 gap-px" style={{ width: `${Math.max(12, (100 * row.total) / max)}%` }} aria-hidden>
           {row.perQuery.map((n, i) =>
             n > 0 ? (
-              <span key={i} className={cn("bg-foreground", QUERY_MARK[i % QUERY_MARK.length])} style={{ flexGrow: n }} />
+              <span key={i} style={{ flexGrow: n, background: queryColor(i) }} />
             ) : null,
           )}
         </div>

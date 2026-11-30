@@ -428,3 +428,15 @@ The reference is the interactive HTML widget shown in the design conversation. I
 - DO NOT use sentiment in queries until Phase 2 — backend returns NULL for now, frontend should not crash.
 - DO NOT show "0 mentions" empty states with cute illustrations. If empty, show a plain mono message "No mentions in selected period." in text-tertiary.
 - DO NOT translate to other languages. English UI for the MVP, content is mixed (mentions can be in any language detected by GDELT).
+
+## Query colours (Dashboards)
+
+The monthly report shows several queries side by side, so each query has one
+identity colour: `--query-1` blue `#7fb0ff`, `--query-2` amber `#e6b455`,
+`--query-3` violet `#c097f5` (darker values for print in `globals.css`).
+
+- Used only to say WHICH query: the square before a query title, the top edge
+  of its card, its segment in an outlet's bar, the underline under its words
+  in an example headline.
+- Never a verdict. Green and red stay for favorability and changes.
+- The Overview stays monochrome: it shows one scope at a time.

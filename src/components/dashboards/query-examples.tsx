@@ -4,6 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 
 import { apiClient } from "@/lib/api";
 import { formatDayLabel, type DateWindow } from "@/lib/period";
+import { splitHighlights } from "@/lib/highlight";
 import { explainQueryReason } from "@/lib/query-reason";
 import type { Mention } from "@/lib/types";
 import { KickerLabel } from "@/components/ui/kicker-label";
@@ -39,7 +40,13 @@ export function QueryExamples({
   win,
   country,
   outletNames,
+  color,
+  terms,
 }: {
+  /** Query colour: marks the query's words in the headline. */
+  color: string;
+  /** The query's key phrases and word-group terms (rule syntax). */
+  terms: readonly string[];
   topicId: number;
   win: DateWindow;
   country: string | null;
@@ -71,7 +78,10 @@ export function QueryExamples({
     <div>
       <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
         <KickerLabel>Example articles and why they are in this query</KickerLabel>
-        <span className="font-mono text-[11px] text-text-tertiary">from the media with most articles</span>
+        <span className="font-mono text-[11px] text-text-tertiary">
+          from the media with most articles ·{" "}
+          <span style={{ boxShadow: `inset 0 -2px 0 ${color}` }}>underlined</span> = words of this query
+        </span>
       </div>
       {loading ? (
         <Skeleton className="h-32 w-full" />
@@ -80,7 +90,7 @@ export function QueryExamples({
           No articles in this period.
         </p>
       ) : (
-        <ul className="grid grid-cols-1 gap-px border border-border bg-border lg:grid-cols-3">
+        <ul className="print-keep grid grid-cols-1 gap-px border border-border bg-border lg:grid-cols-3">
           {examples.map((m) => {
             const own = m.query_reasons?.find((r) => r.topic_id === topicId);
             const why = explainQueryReason(
@@ -102,9 +112,21 @@ export function QueryExamples({
                   rel="noopener noreferrer"
                   className="text-sm font-medium leading-snug text-foreground hover:underline"
                 >
-                  {cleanTitle(m.title, m.source_domain)}
+                  {splitHighlights(cleanTitle(m.title, m.source_domain) ?? "", terms).map((p, i) =>
+                    p.hit ? (
+                      <mark
+                        key={i}
+                        className="bg-transparent text-inherit"
+                        style={{ boxShadow: `inset 0 -2px 0 ${color}` }}
+                      >
+                        {p.text}
+                      </mark>
+                    ) : (
+                      p.text
+                    ),
+                  )}
                 </a>
-                <div className="mt-auto border-l border-strong pl-3">
+                <div className="mt-auto border-l-2 pl-3" style={{ borderLeftColor: color }}>
                   <div className="font-mono text-[10px] uppercase tracking-[0.1em] text-text-tertiary">
                     Why it is here · {why.source}
                   </div>

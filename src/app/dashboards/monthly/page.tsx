@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
 import { ChevronLeft, ChevronRight, FileDown } from "lucide-react";
@@ -8,6 +8,7 @@ import { ChevronLeft, ChevronRight, FileDown } from "lucide-react";
 import { apiClient } from "@/lib/api";
 import { monthLabel, monthOf, monthWindow, shiftMonth } from "@/lib/month";
 import { isCampaignGroupName } from "@/lib/narrative-rules";
+import type { NarrativeRules } from "@/lib/types";
 import { todayUtc } from "@/lib/period";
 import { cn } from "@/lib/utils";
 import { TopBar } from "@/components/dashboard/top-bar";
@@ -16,13 +17,37 @@ import { CompareToggle } from "@/components/dashboard/compare-toggle";
 import { CountryFilter } from "@/components/dashboard/country-filter";
 import { CONTROL } from "@/components/dashboard/toolbar";
 import { useCampaignCoverage } from "@/components/dashboard/campaign-data";
-import { allOutlets } from "@/components/dashboards/data";
+import { allOutlets, queryColor } from "@/components/dashboards/data";
 import { CountriesTable } from "@/components/dashboards/countries-table";
 import { MediaCoverage } from "@/components/dashboards/media-coverage";
 import { QueriesExplained } from "@/components/dashboards/queries-explained";
 import { QueryExamples } from "@/components/dashboards/query-examples";
 import { QueryOverview } from "@/components/dashboards/query-overview";
 import { ReportSection } from "@/components/dashboards/report-section";
+
+/** Words that put an article into the query: key phrases and group terms. */
+function queryTerms(rules: NarrativeRules): string[] {
+  return [...rules.key_phrases, ...rules.brand_names, ...rules.word_groups.flatMap((g) => g.terms)];
+}
+
+/**
+ * Save as PDF. Charts measure their box on screen, so the report first takes
+ * the printed width, waits for them to redraw, then opens the print dialog.
+ */
+function usePrintReport() {
+  const [printing, setPrinting] = useState(false);
+  useEffect(() => {
+    const done = () => setPrinting(false);
+    window.addEventListener("afterprint", done);
+    return () => window.removeEventListener("afterprint", done);
+  }, []);
+  useEffect(() => {
+    if (!printing) return;
+    const t = window.setTimeout(() => window.print(), 600);
+    return () => window.clearTimeout(t);
+  }, [printing]);
+  return { printing, print: () => setPrinting(true) };
+}
 
 /** The last finished month: a report is read once its month is over. */
 function defaultMonth(today: string): string {
@@ -35,6 +60,7 @@ export default function MonthlyReportPage() {
   const [month, setMonth] = useState(() => defaultMonth(today));
   const [country, setCountry] = useState<string | null>(null);
   const [compare, setCompare] = useState(true);
+  const { printing, print } = usePrintReport();
   const win = useMemo(() => monthWindow(month, today), [month, today]);
   const isLatest = month === monthOf(today);
 
@@ -69,7 +95,9 @@ export default function MonthlyReportPage() {
       <div className="contents print:hidden">
         <TopBar scope={groupScope} />
       </div>
-      <main className="dashboard-print mx-auto w-full max-w-[1440px] flex-1 px-5 py-6">
+      {/* Landscape pages for this report only (the global @page is portrait). */}
+      <style>{"@media print { @page { size: A4 landscape; margin: 10mm; } }"}</style>
+      <main className={cn("dashboard-print mx-auto w-full max-w-[1440px] flex-1 px-5 py-6", printing && "is-printing")}>
         <div className="mb-6 flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
           <div>
             <div className="font-mono text-[11px] text-text-tertiary print:hidden">
@@ -119,12 +147,13 @@ export default function MonthlyReportPage() {
             />
             <button
               type="button"
-              onClick={() => window.print()}
+              onClick={print}
+              disabled={printing}
               title="Opens the print dialog: choose “Save as PDF”"
               className={cn(CONTROL, "text-foreground")}
             >
               <FileDown className="size-3.5" />
-              Save as PDF
+              {printing ? "Preparing…" : "Save as PDF"}
             </button>
           </div>
         </div>
@@ -157,9 +186,21 @@ export default function MonthlyReportPage() {
             </ReportSection>
 
             {queries.map((q, i) => (
-              <ReportSection key={q.topic_id} title={q.name} note={`Query ${i + 1} · ${win.label}`}>
+              <ReportSection
+                key={q.topic_id}
+                title={q.name}
+                note={`Query ${i + 1} · ${win.label}`}
+                color={queryColor(i)}
+              >
                 <QueryOverview scope={{ topic_id: q.topic_id }} win={win} compare={compare} country={country} />
-                <QueryExamples topicId={q.topic_id} win={win} country={country} outletNames={outletNames} />
+                <QueryExamples
+                  topicId={q.topic_id}
+                  win={win}
+                  country={country}
+                  outletNames={outletNames}
+                  color={queryColor(i)}
+                  terms={queryTerms(q.rules)}
+                />
               </ReportSection>
             ))}
           </>

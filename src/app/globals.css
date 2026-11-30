@@ -126,6 +126,12 @@
   --chart-4: #71717a;
   --chart-5: #52525b;
 
+  /* Query identity (Dashboards): tells the queries apart, nothing else.
+     Never good/bad — green and red stay for favorability and changes. */
+  --query-1: #7fb0ff;
+  --query-2: #e6b455;
+  --query-3: #c097f5;
+
   --radius: 0px;
 
   /* Motion tokens — three durations, one curve, used everywhere. */
@@ -273,6 +279,9 @@
     --muted-foreground: #71717a;
     --primary: #09090b;
     --primary-foreground: #ffffff;
+    --query-1: #1d4ed8;
+    --query-2: #b45309;
+    --query-3: #7e22ce;
     --accent-success: #047857;
     --accent-warning: #b45309;
     --accent-danger: #b91c1c;
@@ -290,15 +299,13 @@
   .storyline-card + .storyline-card {
     break-before: page;
   }
-  /* Dashboards → Save as PDF: landscape pages, one block per page. */
-  @page dashboard {
-    size: A4 landscape;
-    margin: 10mm;
-  }
+  /* Dashboards → Save as PDF. The page itself sets landscape (@page in
+     the monthly report); here: full width, one block per page, and cards
+     that are never cut in half. */
   .dashboard-print {
-    page: dashboard;
-    max-width: none;
-    padding: 0;
+    width: auto !important;
+    max-width: none !important;
+    padding: 0 !important;
   }
   .dashboard-print .report-section {
     break-before: page;
@@ -307,4 +314,16 @@
   .dashboard-print .report-section:first-of-type {
     break-before: auto;
   }
+  .dashboard-print .print-keep {
+    break-inside: avoid;
+  }
+}
+
+/* While the PDF is being prepared the report takes the width of a landscape
+   A4 page (297mm − 2×10mm), so charts are measured at the printed size. */
+.dashboard-print.is-printing {
+  width: 277mm;
+  max-width: 277mm;
+  padding-left: 0;
+  padding-right: 0;
 }
