@@ -378,7 +378,8 @@ export function cleanTitle(title: string | null, domain: string | null): string 
   const m = title.match(/^(.*\S)\s+[-–—|]\s+([^-–—|]{2,40})$/);
   if (!m) return title;
   const squash = (v: string) => v.toLowerCase().replace(/[^a-z0-9]/g, "");
-  const tail = squash(m[2]);
+  // "Bloomberg.com" names the outlet as much as "Bloomberg".
+  const tail = squash(m[2].replace(/\.(com|co\.uk|org|net|press)$/i, ""));
   const label = squash(displayDomain(domain)!.split(".")[0]);
   if (tail.length < 2 || label.length < 2) return title;
   return tail === label || tail === `the${label}` || `the${tail}` === label ? m[1] : title;

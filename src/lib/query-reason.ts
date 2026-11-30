@@ -45,7 +45,10 @@ export function explainQueryReason(
       };
     }
     case "lexical": {
-      const phrase = quoted(r, /matched (?:phrase|core term) '([^']+)'/);
+      // The phrase is in '…' or, when it holds an apostrophe, in "…".
+      const phrase =
+        quoted(r, /matched (?:phrase|core term) "(.+?)"(?: in |$)/) ??
+        quoted(r, /matched (?:phrase|core term) '(.+?)'(?: in |$)/);
       return {
         source: "Word rules",
         detail: phrase ? `Key phrase “${phrase}” is in the headline.` : r || "A key phrase matched.",
