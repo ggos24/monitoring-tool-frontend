@@ -41,8 +41,8 @@ function useReportPdf(month: string) {
     try {
       const { buildReportPdf } = await import("@/lib/report-pdf");
       const pdf = await buildReportPdf({
-        title: document.querySelector<HTMLElement>(".report-title"),
-        blocks: [...document.querySelectorAll<HTMLElement>(".report-section")],
+        title: () => document.querySelector<HTMLElement>(".report-title"),
+        blocks: () => [...document.querySelectorAll<HTMLElement>(".report-section")],
       });
       pdf?.save(`ukraine-in-tier-1-media-${month}.pdf`);
       setState("idle");
@@ -156,7 +156,7 @@ export default function MonthlyReportPage() {
               title={
                 pdf.state === "failed"
                   ? "The PDF could not be made. Try again."
-                  : "Downloads the report as it looks on this screen, one block per page"
+                  : "Downloads the report as it looks on this screen, one block per page. Waits for all figures to load first."
               }
               className={cn(CONTROL, "text-foreground")}
             >
