@@ -32,7 +32,7 @@ export function CountriesTable({
   const loading = scope === null || !coverageSettled || current.isLoading;
 
   return (
-    <div className="print-keep border border-border bg-card p-5">
+    <div className="border border-border bg-card p-5">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <KickerLabel>Where the media are based</KickerLabel>
         <span className="font-mono text-[11px] text-text-tertiary">

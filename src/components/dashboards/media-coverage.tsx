@@ -115,7 +115,7 @@ export function MediaCoverage({
         const withArticles = list.filter((r) => r.total > 0).length;
         const articles = list.reduce((sum, r) => sum + r.total, 0);
         return (
-          <div key={iso2} className="print-keep grid grid-cols-1 gap-3 border-t border-border p-5 lg:grid-cols-[11rem_minmax(0,1fr)]">
+          <div key={iso2} className="grid grid-cols-1 gap-3 border-t border-border p-5 lg:grid-cols-[11rem_minmax(0,1fr)]">
             <div className="font-mono text-[11px] text-text-tertiary">
               <div className="text-xs text-foreground">
                 <span aria-hidden className="mr-2">{iso2ToFlagEmoji(iso2)}</span>

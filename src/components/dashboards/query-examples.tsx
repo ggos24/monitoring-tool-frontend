@@ -90,7 +90,7 @@ export function QueryExamples({
           No articles in this period.
         </p>
       ) : (
-        <ul className="print-keep grid grid-cols-1 gap-px border border-border bg-border lg:grid-cols-3">
+        <ul className="grid grid-cols-1 gap-px border border-border bg-border lg:grid-cols-3">
           {examples.map((m) => {
             const own = m.query_reasons?.find((r) => r.topic_id === topicId);
             const why = explainQueryReason(

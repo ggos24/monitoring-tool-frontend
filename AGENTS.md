@@ -30,7 +30,7 @@ src/
   app/
     layout.tsx       # html.dark, font vars, <Providers>
     page.tsx         # Overview dashboard (/)
-    dashboards/      # /dashboards — list; /dashboards/monthly — monthly report (Overview panels read-only; Save as PDF = window.print())
+    dashboards/      # /dashboards — list; /dashboards/monthly — monthly report (Overview panels read-only; Save as PDF = lib/report-pdf.ts: each block drawn as on screen, one page per block; NOT window.print() — in print the responsive layout collapses)
     sources/         # /sources — domain country override + future GDELT/GN/RSS/Firehose config
     settings/        # /settings — topic CRUD, scheduler info
     api/admin/       # server-side proxies that inject X-Admin-Key (topics, country)

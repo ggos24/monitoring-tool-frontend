@@ -299,31 +299,4 @@
   .storyline-card + .storyline-card {
     break-before: page;
   }
-  /* Dashboards → Save as PDF. The page itself sets landscape (@page in
-     the monthly report); here: full width, one block per page, and cards
-     that are never cut in half. */
-  .dashboard-print {
-    width: auto !important;
-    max-width: none !important;
-    padding: 0 !important;
-  }
-  .dashboard-print .report-section {
-    break-before: page;
-    margin-bottom: 0;
-  }
-  .dashboard-print .report-section:first-of-type {
-    break-before: auto;
-  }
-  .dashboard-print .print-keep {
-    break-inside: avoid;
-  }
-}
-
-/* While the PDF is being prepared the report takes the width of a landscape
-   A4 page (297mm − 2×10mm), so charts are measured at the printed size. */
-.dashboard-print.is-printing {
-  width: 277mm;
-  max-width: 277mm;
-  padding-left: 0;
-  padding-right: 0;
 }
