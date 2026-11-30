@@ -92,6 +92,8 @@ export type NarrativePool = {
 export type NarrativeWordGroup = {
   label: string | null;
   description: string | null;
+  /** English description (reports). Absent on older backends. */
+  description_en?: string | null;
   terms: string[];
 };
 
@@ -110,6 +112,8 @@ export type NarrativeRules = {
 
 export type NarrativeSubtopic = {
   name: string;
+  /** English name (reports). Absent on older backends. */
+  name_en?: string | null;
   status: string; // "active" | "editor_decision"
   description: string | null;
 };

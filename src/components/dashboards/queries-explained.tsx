@@ -100,7 +100,7 @@ function QueryCard({
         <Part title="Subtopics">
           <ol className="list-decimal space-y-1 pl-5 text-xs text-text-secondary">
             {subtopics.map((s) => (
-              <li key={s.name}>{s.name}</li>
+              <li key={s.name}>{s.name_en || s.name}</li>
             ))}
           </ol>
         </Part>
@@ -115,7 +115,7 @@ function QueryCard({
                 <div key={gi}>
                   <div className="text-xs text-text-secondary">
                     <span className="mr-2 font-mono text-text-tertiary">{String.fromCharCode(65 + gi)}</span>
-                    {wordGroupTitle(g, gi)}
+                    {g.description_en?.trim() || wordGroupTitle(g, gi)}
                   </div>
                   <Chips terms={shown} more={moreLabel(hidden)} />
                 </div>
