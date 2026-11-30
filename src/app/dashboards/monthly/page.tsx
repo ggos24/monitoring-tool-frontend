@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
 import { ChevronLeft, ChevronRight, FileDown } from "lucide-react";
@@ -31,22 +31,27 @@ function queryTerms(rules: NarrativeRules): string[] {
 }
 
 /**
- * Save as PDF. Charts measure their box on screen, so the report first takes
- * the printed width, waits for them to redraw, then opens the print dialog.
+ * Save as PDF: every block is drawn as it looks on screen and becomes one
+ * page (lib/report-pdf). Returns the state of the button.
  */
-function usePrintReport() {
-  const [printing, setPrinting] = useState(false);
-  useEffect(() => {
-    const done = () => setPrinting(false);
-    window.addEventListener("afterprint", done);
-    return () => window.removeEventListener("afterprint", done);
-  }, []);
-  useEffect(() => {
-    if (!printing) return;
-    const t = window.setTimeout(() => window.print(), 600);
-    return () => window.clearTimeout(t);
-  }, [printing]);
-  return { printing, print: () => setPrinting(true) };
+function useReportPdf(month: string) {
+  const [state, setState] = useState<"idle" | "busy" | "failed">("idle");
+  const save = async () => {
+    setState("busy");
+    try {
+      const { buildReportPdf } = await import("@/lib/report-pdf");
+      const pdf = await buildReportPdf({
+        title: document.querySelector<HTMLElement>(".report-title"),
+        blocks: [...document.querySelectorAll<HTMLElement>(".report-section")],
+      });
+      pdf?.save(`ukraine-in-tier-1-media-${month}.pdf`);
+      setState("idle");
+    } catch (error) {
+      console.error("PDF export failed", error);
+      setState("failed");
+    }
+  };
+  return { state, save };
 }
 
 /** The last finished month: a report is read once its month is over. */
@@ -60,7 +65,7 @@ export default function MonthlyReportPage() {
   const [month, setMonth] = useState(() => defaultMonth(today));
   const [country, setCountry] = useState<string | null>(null);
   const [compare, setCompare] = useState(true);
-  const { printing, print } = usePrintReport();
+  const pdf = useReportPdf(month);
   const win = useMemo(() => monthWindow(month, today), [month, today]);
   const isLatest = month === monthOf(today);
 
@@ -95,25 +100,24 @@ export default function MonthlyReportPage() {
       <div className="contents print:hidden">
         <TopBar scope={groupScope} />
       </div>
-      {/* Landscape pages for this report only (the global @page is portrait). */}
-      <style>{"@media print { @page { size: A4 landscape; margin: 10mm; } }"}</style>
-      <main className={cn("dashboard-print mx-auto w-full max-w-[1440px] flex-1 px-5 py-6", printing && "is-printing")}>
-        <div className="mb-6 flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
+      <main className="mx-auto w-full max-w-[1440px] flex-1 px-5 py-6">
+        <div className="report-head mb-6 flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
           <div>
-            <div className="font-mono text-[11px] text-text-tertiary print:hidden">
+            <div className="font-mono text-[11px] text-text-tertiary">
               <Link href="/dashboards" className="transition-colors hover:text-foreground">
                 Dashboards
               </Link>{" "}
               / Monthly report
             </div>
-            <h1 className="mt-1 text-xl font-medium text-foreground">
-              Ukraine in Tier-1 media, {monthLabel(month)}
-            </h1>
-            {!win.complete && (
-              <p className="mt-1 font-mono text-[11px] text-warning">
-                The month is not over: figures cover {win.label}, compared with {win.prevLabel}.
-              </p>
-            )}
+            {/* The PDF's first page starts with this block. */}
+            <div className="report-title mt-1">
+              <h1 className="text-xl font-medium text-foreground">Ukraine in Tier-1 media, {monthLabel(month)}</h1>
+              {!win.complete && (
+                <p className="mt-1 font-mono text-[11px] text-warning">
+                  The month is not over: figures cover {win.label}, compared with {win.prevLabel}.
+                </p>
+              )}
+            </div>
           </div>
           <div className="flex flex-wrap items-center gap-2 print:hidden">
             <div className="flex">
@@ -147,13 +151,17 @@ export default function MonthlyReportPage() {
             />
             <button
               type="button"
-              onClick={print}
-              disabled={printing}
-              title="Opens the print dialog: choose “Save as PDF”"
+              onClick={pdf.save}
+              disabled={pdf.state === "busy"}
+              title={
+                pdf.state === "failed"
+                  ? "The PDF could not be made. Try again."
+                  : "Downloads the report as it looks on this screen, one block per page"
+              }
               className={cn(CONTROL, "text-foreground")}
             >
               <FileDown className="size-3.5" />
-              {printing ? "Preparing…" : "Save as PDF"}
+              {pdf.state === "busy" ? "Making PDF…" : pdf.state === "failed" ? "Failed, try again" : "Save as PDF"}
             </button>
           </div>
         </div>

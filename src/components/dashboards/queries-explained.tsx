@@ -89,7 +89,7 @@ function QueryCard({
 
   return (
     <article
-      className="print-keep flex flex-col border border-t-2 border-border bg-card"
+      className="flex flex-col border border-t-2 border-border bg-card"
       style={{ borderTopColor: queryColor(index) }}
     >
       <div className="p-5">

@@ -36,7 +36,7 @@ export function QueryOverview({
           </div>
         }
       />
-      <div className="print-keep grid grid-cols-1 gap-px border border-border bg-border lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-px border border-border bg-border lg:grid-cols-3">
         <div className="bg-card lg:col-span-2">
           <TimelineChart
             scope={scope}
