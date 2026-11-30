@@ -30,6 +30,7 @@ src/
   app/
     layout.tsx       # html.dark, font vars, <Providers>
     page.tsx         # Overview dashboard (/)
+    dashboards/      # /dashboards — list; /dashboards/monthly — monthly report (Overview panels read-only; Save as PDF = window.print())
     sources/         # /sources — domain country override + future GDELT/GN/RSS/Firehose config
     settings/        # /settings — topic CRUD, scheduler info
     api/admin/       # server-side proxies that inject X-Admin-Key (topics, country)
@@ -41,6 +42,7 @@ src/
     providers.tsx    # QueryClientProvider (staleTime 60s, retry 1)
     utils.ts         # shadcn `cn` helper
   components/
+    dashboards/      # monthly-report blocks (queries explained, media list, countries, examples); month windows in lib/month.ts
     dashboard/       # Overview-page components (TopBar, KpiGrid, CountryFilter, …)
     sources/         # /sources-page components (DomainCountryOverride)
     settings/        # /settings-page components
