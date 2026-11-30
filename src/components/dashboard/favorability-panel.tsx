@@ -93,7 +93,7 @@ export function FavorabilityPanel({
   country,
   source = "all",
   domain = null,
-  selected,
+  selected = "all",
   onSelect,
   dayLabel = null,
 }: {
@@ -106,9 +106,9 @@ export function FavorabilityPanel({
   /** Outlet picked in Top media. */
   domain?: string | null;
   /** Tone the article list is filtered by ("all" = none). */
-  selected: StanceLabel | "all";
+  selected?: StanceLabel | "all";
   /** Row click: filter the article list by that tone (again = clear). */
-  onSelect: (stance: StanceLabel) => void;
+  onSelect?: (stance: StanceLabel) => void;
   /** Days picked on the chart ("Oct 31", "Nov 7 – Nov 12"); the panel covers only them. */
   dayLabel?: string | null;
 }) {
@@ -140,11 +140,14 @@ export function FavorabilityPanel({
           <li key={r.key} className="border-t border-border">
             <button
               type="button"
-              onClick={() => onSelect(r.stance)}
-              aria-pressed={active}
-              title={active ? "Clear the article filter" : `Show the ${r.label.toLowerCase()} articles`}
+              onClick={onSelect ? () => onSelect(r.stance) : undefined}
+              // Without a handler (Dashboards) the row is a plain line.
+              disabled={!onSelect}
+              aria-pressed={onSelect ? active : undefined}
+              title={!onSelect ? undefined : active ? "Clear the article filter" : `Show the ${r.label.toLowerCase()} articles`}
               className={cn(
-                "group flex w-full items-center gap-2 px-1 py-1.5 text-left font-mono text-[11px] transition-colors hover:bg-elevated",
+                "group flex w-full items-center gap-2 px-1 py-1.5 text-left font-mono text-[11px] transition-colors",
+                onSelect && "hover:bg-elevated",
                 active && "bg-elevated",
               )}
             >
@@ -164,7 +167,9 @@ export function FavorabilityPanel({
                   {prevTotal > 0 ? `was ${pct(prevCounts[r.key], prevTotal)}` : "—"}
                 </span>
               )}
-              <span aria-hidden className="text-text-tertiary transition-transform group-hover:translate-x-0.5 group-hover:text-foreground">›</span>
+              {onSelect && (
+                <span aria-hidden className="text-text-tertiary transition-transform group-hover:translate-x-0.5 group-hover:text-foreground">›</span>
+              )}
             </button>
           </li>
         );

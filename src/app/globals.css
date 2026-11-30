@@ -290,4 +290,21 @@
   .storyline-card + .storyline-card {
     break-before: page;
   }
+  /* Dashboards → Save as PDF: landscape pages, one block per page. */
+  @page dashboard {
+    size: A4 landscape;
+    margin: 10mm;
+  }
+  .dashboard-print {
+    page: dashboard;
+    max-width: none;
+    padding: 0;
+  }
+  .dashboard-print .report-section {
+    break-before: page;
+    margin-bottom: 0;
+  }
+  .dashboard-print .report-section:first-of-type {
+    break-before: auto;
+  }
 }
