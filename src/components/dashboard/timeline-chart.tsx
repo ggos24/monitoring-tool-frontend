@@ -96,6 +96,7 @@ export function TimelineChart({
   domain = null,
   selection,
   onSelect,
+  interactive = true,
 }: {
   scope: ScopeParam | null;
   /** The period window — NOT narrowed by the day drill-down. */
@@ -111,10 +112,12 @@ export function TimelineChart({
   selection: DaySpan | null;
   /** Click a day (again = clear) or drag a span; null clears. */
   onSelect: (span: DaySpan | null) => void;
+  /** false: a read-only chart (Dashboards) — no day filter. */
+  interactive?: boolean;
 }) {
   const enabled = scope !== null;
   const granularity = win.granularity;
-  const canDrill = granularity === "day";
+  const canDrill = interactive && granularity === "day";
   const listFilters = {
     stance_label: stance === "all" ? undefined : stance,
     source: source === "all" ? undefined : source,

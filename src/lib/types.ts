@@ -103,6 +103,9 @@ export type NarrativeRules = {
   word_groups: NarrativeWordGroup[];
   brand_names: string[];
   auto_accept_axes: string[];
+  /** True: the word rules do not accept on their own, only the AI query
+   *  judge adds articles. Absent on older backends. */
+  judge_only?: boolean;
 };
 
 export type NarrativeSubtopic = {
@@ -911,6 +914,9 @@ export type FavorabilityStats = {
 
 export type CoverageLevel = "visible" | "sparse" | "invisible";
 export type CoverageOutlet = {
+  /** Every domain the outlet's articles arrive under (canonical, aliases,
+   *  live-only such as theins.press). Absent on older backends. */
+  domains?: string[];
   domain: string | null;
   name: string | null;
   category: string | null;
