@@ -11,6 +11,7 @@ import {
 import type { Narrative, ScopeParam } from "@/lib/types";
 import { KickerLabel } from "@/components/ui/kicker-label";
 import { shownTotals, useCampaignHeadlines } from "@/components/dashboard/campaign-data";
+import { queryColor } from "./data";
 
 /**
  * What each query follows and how an article gets into it, for readers who
@@ -87,7 +88,10 @@ function QueryCard({
   const phrases = previewList(query.rules.key_phrases);
 
   return (
-    <article className="flex flex-col border border-border bg-card">
+    <article
+      className="print-keep flex flex-col border border-t-2 border-border bg-card"
+      style={{ borderTopColor: queryColor(index) }}
+    >
       <div className="p-5">
         <KickerLabel>
           Query {index + 1}
@@ -100,7 +104,7 @@ function QueryCard({
         <Part title="Subtopics">
           <ol className="list-decimal space-y-1 pl-5 text-xs text-text-secondary">
             {subtopics.map((s) => (
-              <li key={s.name}>{s.name}</li>
+              <li key={s.name}>{s.name_en || s.name}</li>
             ))}
           </ol>
         </Part>
@@ -115,7 +119,7 @@ function QueryCard({
                 <div key={gi}>
                   <div className="text-xs text-text-secondary">
                     <span className="mr-2 font-mono text-text-tertiary">{String.fromCharCode(65 + gi)}</span>
-                    {wordGroupTitle(g, gi)}
+                    {g.description_en?.trim() || wordGroupTitle(g, gi)}
                   </div>
                   <Chips terms={shown} more={moreLabel(hidden)} />
                 </div>
