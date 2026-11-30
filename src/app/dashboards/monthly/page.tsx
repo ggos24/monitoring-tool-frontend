@@ -8,7 +8,7 @@ import { ChevronLeft, ChevronRight, FileDown } from "lucide-react";
 import { apiClient } from "@/lib/api";
 import { monthLabel, monthOf, monthWindow, shiftMonth } from "@/lib/month";
 import { isCampaignGroupName } from "@/lib/narrative-rules";
-import type { NarrativeRules } from "@/lib/types";
+import { specificTerms } from "@/lib/report-examples";
 import { todayUtc } from "@/lib/period";
 import { cn } from "@/lib/utils";
 import { TopBar } from "@/components/dashboard/top-bar";
@@ -18,17 +18,11 @@ import { CountryFilter } from "@/components/dashboard/country-filter";
 import { CONTROL } from "@/components/dashboard/toolbar";
 import { useCampaignCoverage } from "@/components/dashboard/campaign-data";
 import { allOutlets, queryColor } from "@/components/dashboards/data";
-import { CountriesTable } from "@/components/dashboards/countries-table";
 import { MediaCoverage } from "@/components/dashboards/media-coverage";
 import { QueriesExplained } from "@/components/dashboards/queries-explained";
 import { QueryExamples } from "@/components/dashboards/query-examples";
 import { QueryOverview } from "@/components/dashboards/query-overview";
 import { ReportSection } from "@/components/dashboards/report-section";
-
-/** Words that put an article into the query: key phrases and group terms. */
-function queryTerms(rules: NarrativeRules): string[] {
-  return [...rules.key_phrases, ...rules.brand_names, ...rules.word_groups.flatMap((g) => g.terms)];
-}
 
 /**
  * Save as PDF: every block is drawn as it looks on screen and becomes one
@@ -176,7 +170,6 @@ export default function MonthlyReportPage() {
           <>
             <ReportSection title="All queries" note={win.label}>
               <QueryOverview scope={groupScope} win={win} compare={compare} country={country} />
-              <CountriesTable scope={groupScope} win={win} compare={compare} country={country} />
             </ReportSection>
 
             <ReportSection title="What we track and how articles are chosen" note={`${queries.length} queries`}>
@@ -207,7 +200,8 @@ export default function MonthlyReportPage() {
                   country={country}
                   outletNames={outletNames}
                   color={queryColor(i)}
-                  terms={queryTerms(q.rules)}
+                  terms={specificTerms(q.rules)}
+                  subtopics={q.subtopics}
                 />
               </ReportSection>
             ))}

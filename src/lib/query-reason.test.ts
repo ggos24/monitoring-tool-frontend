@@ -36,3 +36,10 @@ test("unknown method falls back to the raw text", () => {
   assert.deepEqual(explainQueryReason("future", "x y"), { source: "future", detail: "x y" });
   assert.equal(explainQueryReason(null, null).source, "Unknown");
 });
+
+test("a phrase with an apostrophe is quoted with double quotes", () => {
+  assert.equal(
+    explainQueryReason("lexical", 'matched phrase "russia\'s war machine" in title').detail,
+    "Key phrase “russia's war machine” is in the headline.",
+  );
+});
