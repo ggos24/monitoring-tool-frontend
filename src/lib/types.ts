@@ -254,6 +254,24 @@ export type MentionsListResponse = {
   offset: number;
 };
 
+/** A query example and the story it stands for (GET /api/stats/examples). */
+export type ExampleArticle = Mention & {
+  /** Articles of the query that tell this story, all outlets. */
+  story_articles: number;
+  /** Every outlet that ran the story (canonical domains), this one first. */
+  story_outlets: string[];
+  /** The query's rules hit the article's main claims (from the full text). */
+  main_subject: boolean;
+};
+
+export type QueryExamplesResponse = {
+  /** Relevant articles of the query in the window. */
+  articles: number;
+  /** Distinct stories among them. */
+  stories: number;
+  examples: ExampleArticle[];
+};
+
 export type TimelinePoint = {
   date: string;
   count: number;

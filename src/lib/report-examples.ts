@@ -1,11 +1,8 @@
 /**
- * Example articles of a query (Dashboards → Monthly report): picked to show
- * the analysis behind the query, not just a word match.
- *
- * Only articles whose FULL TEXT was read and analysed are used (summary from
- * the text, favorability with a quote checked against the text). Among them
- * the best are those with a verified quote and a subtopic the AI reader
- * matched; then one per outlet, different subtopics, top outlets first.
+ * Example articles of a query (Dashboards → Monthly report). The backend
+ * picks them (GET /api/stats/examples, app/campaign/examples.py): one per
+ * story, full text analysed, best fit to the query first. These helpers
+ * read the verdicts for the card.
  */
 import type { Mention, NarrativeRules } from "./types.ts";
 
@@ -21,56 +18,10 @@ export function ownReason(m: Mention, topicId: number): { method: string | null;
   return own ? { method: own.method, reason: own.reason } : { method: m.relevance_method, reason: m.relevance_reason };
 }
 
-export function isFullyAnalysed(m: Mention): boolean {
-  return m.enrichment_basis === "full_text" && !!m.summary?.trim() && !!m.title && !!m.url;
-}
-
 export function verifiedQuote(m: Mention): string | null {
   const d = m.stance_detail;
   const q = d?.evidence_verified ? d.evidence?.trim() : "";
   return q ? q : null;
-}
-
-function score(m: Mention, topicId: number): number {
-  return (verifiedQuote(m) ? 4 : 0) + (subtopicOf(ownReason(m, topicId).reason) ? 2 : 0) + (m.stance_label ? 1 : 0);
-}
-
-const norm = (d: string | null | undefined) => (d ?? "").toLowerCase().replace(/^www\./, "");
-
-export function pickExamples(
-  items: Mention[],
-  topicId: number,
-  /** Outlet domains, most articles first. */
-  topDomains: string[],
-  n = 3,
-): Mention[] {
-  const rank = new Map(topDomains.map((d, i) => [d, i] as const));
-  const ranked = items
-    .filter(isFullyAnalysed)
-    .sort(
-      (a, b) =>
-        score(b, topicId) - score(a, topicId) ||
-        (rank.get(norm(a.source_domain)) ?? 999) - (rank.get(norm(b.source_domain)) ?? 999) ||
-        b.published_at.localeCompare(a.published_at),
-    );
-  const picked: Mention[] = [];
-  const outlets = new Set<string>();
-  const subtopics = new Set<number>();
-  // 1: new outlet and new subtopic; 2: new outlet; 3: anything left.
-  for (const pass of [1, 2, 3]) {
-    for (const m of ranked) {
-      if (picked.length >= n) return picked;
-      if (picked.includes(m)) continue;
-      const outlet = norm(m.source_domain);
-      const sub = subtopicOf(ownReason(m, topicId).reason);
-      if (pass <= 2 && outlets.has(outlet)) continue;
-      if (pass === 1 && sub !== null && subtopics.has(sub)) continue;
-      picked.push(m);
-      outlets.add(outlet);
-      if (sub !== null) subtopics.add(sub);
-    }
-  }
-  return picked;
 }
 
 /**
