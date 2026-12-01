@@ -7,13 +7,13 @@ import { FAVORABILITY_LABEL } from "@/lib/favorability";
 import { splitHighlights } from "@/lib/highlight";
 import { formatDayLabel, type DateWindow } from "@/lib/period";
 import { explainQueryReason } from "@/lib/query-reason";
-import { ownReason, pickExamples, subtopicOf, verifiedQuote } from "@/lib/report-examples";
-import type { Mention, NarrativeSubtopic, StanceLabel } from "@/lib/types";
+import { ownReason, subtopicOf, verifiedQuote } from "@/lib/report-examples";
+import type { ExampleArticle, NarrativeSubtopic, StanceLabel } from "@/lib/types";
 import { KickerLabel } from "@/components/ui/kicker-label";
 import { SentimentPill } from "@/components/ui/sentiment-pill";
 import { Skeleton } from "@/components/ui/skeleton";
 import { cleanTitle, displayDomain } from "@/components/dashboard/mentions-list";
-import { normDomain, useOutletCounts } from "./data";
+import { normDomain } from "./data";
 
 const PILL: Record<StanceLabel, "positive" | "negative" | "neutral" | "mixed"> = {
   supportive: "positive",
@@ -30,9 +30,11 @@ function shorten(text: string, max = 260): string {
 }
 
 /**
- * Three articles of a query that show the analysis behind it: each was read
- * in full, summarised, and its favorability rests on a quote checked against
- * the text. Picked across outlets and subtopics (lib/report-examples).
+ * Three articles of a query that show the analysis behind it, one per
+ * STORY: the backend groups the query's articles into stories (the same
+ * event in many outlets counts once) and picks the best-fitting article of
+ * three different stories, each read in full and analysed
+ * (GET /api/stats/examples).
  */
 export function QueryExamples({
   topicId,
@@ -54,29 +56,14 @@ export function QueryExamples({
   /** The query's subtopics, in the order the AI reader numbers them. */
   subtopics: NarrativeSubtopic[];
 }) {
-  const scope = { topic_id: topicId };
-  const sources = useOutletCounts(scope, win.from, win.to, win.days, country);
-  const mentions = useQuery({
+  const res = useQuery({
     queryKey: ["dashboard-examples", topicId, country, win.from, win.to],
-    queryFn: () =>
-      apiClient.mentions({
-        scope,
-        limit: 100,
-        sort: "priority",
-        date_from: win.from,
-        date_to: win.to,
-        country_iso2: country ?? undefined,
-      }),
+    queryFn: () => apiClient.queryExamples({ topicId, dateFrom: win.from, dateTo: win.to, country }),
   });
 
-  const loading = sources.isLoading || mentions.isLoading;
-  const examples = loading
-    ? []
-    : pickExamples(
-        mentions.data?.items ?? [],
-        topicId,
-        (sources.data ?? []).map((s) => normDomain(s.domain)),
-      );
+  const loading = res.isLoading;
+  const examples = res.data?.examples ?? [];
+  const nameOf = (domain: string) => outletNames.get(normDomain(domain)) ?? displayDomain(domain) ?? domain;
   const active = subtopics.filter((s) => s.status === "active");
 
   return (
@@ -84,6 +71,11 @@ export function QueryExamples({
       <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
         <KickerLabel>Example articles and why they are in this query</KickerLabel>
         <span className="font-mono text-[11px] text-text-tertiary">
+          {res.data && res.data.articles > 0 && (
+            <>
+              {res.data.articles} articles · {res.data.stories} different stories · one example per story ·{" "}
+            </>
+          )}
           full text read and analysed ·{" "}
           <span style={{ boxShadow: `inset 0 -2px 0 ${color}` }}>underlined</span> = words of this topic
         </span>
@@ -104,7 +96,7 @@ export function QueryExamples({
               color={color}
               terms={terms}
               subtopics={active}
-              outlet={outletNames.get(normDomain(m.source_domain)) ?? displayDomain(m.source_domain) ?? ""}
+              nameOf={nameOf}
             />
           ))}
         </ul>
@@ -119,15 +111,19 @@ function Example({
   color,
   terms,
   subtopics,
-  outlet,
+  nameOf,
 }: {
-  mention: Mention;
+  mention: ExampleArticle;
   topicId: number;
   color: string;
   terms: readonly string[];
   subtopics: NarrativeSubtopic[];
-  outlet: string;
+  nameOf: (domain: string) => string;
 }) {
+  // story_outlets[0] is the canonical domain (edition.cnn.com → cnn.com).
+  const home = m.story_outlets?.[0] ?? m.source_domain;
+  const outlet = home ? nameOf(home) : "";
+  const others = (m.story_outlets ?? []).slice(1).map(nameOf);
   const { method, reason } = ownReason(m, topicId);
   const sub = subtopicOf(reason);
   const subName = sub ? subtopics[sub - 1] : undefined;
@@ -136,6 +132,9 @@ function Example({
     method === "ai_judge"
       ? "The AI reader read the headline and first lines and matched the article to this subtopic."
       : how.detail;
+  const fit = m.main_subject
+    ? "The article's main claims, taken from its full text, match this query's own rules."
+    : null;
   const quote = verifiedQuote(m);
 
   return (
@@ -161,6 +160,14 @@ function Example({
           ),
         )}
       </a>
+
+      {others.length > 0 && (
+        <p className="-mt-2 font-mono text-[11px] text-text-tertiary">
+          Same story in {others.length} more {others.length === 1 ? "outlet" : "outlets"}:{" "}
+          {others.slice(0, 3).join(", ")}
+          {others.length > 3 ? ` +${others.length - 3}` : ""}
+        </p>
+      )}
 
       {sub && (
         <div className="flex gap-2 text-xs text-text-secondary">
@@ -196,6 +203,7 @@ function Example({
             How it got in · {how.source}
           </div>
           <p className="mt-1 text-xs text-text-secondary">{howText}</p>
+          {fit && <p className="mt-1 text-xs text-text-secondary">{fit}</p>}
         </div>
       </div>
     </li>

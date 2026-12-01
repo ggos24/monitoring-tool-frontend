@@ -28,6 +28,7 @@ import type {
   JobRun,
   Mention,
   MentionsListResponse,
+  QueryExamplesResponse,
   NarrativesResponse,
   Overview,
   PickupsResponse,
@@ -212,6 +213,14 @@ export const apiClient = {
     if (params.sort && params.sort !== "recent") qs.set("sort", params.sort);
     if (params.exclude_gkg) qs.set("exclude_gkg", "true");
     return api<MentionsListResponse>(`/api/mentions?${qs}`);
+  },
+
+  /** One example per story of a query (Dashboards → Monthly report). */
+  queryExamples: (p: { topicId: number; dateFrom: string; dateTo: string; country?: string | null; n?: number }) => {
+    const qs = new URLSearchParams({ topic_id: String(p.topicId), date_from: p.dateFrom, date_to: p.dateTo });
+    if (p.country) qs.set("country_iso2", p.country);
+    if (p.n) qs.set("n", String(p.n));
+    return api<QueryExamplesResponse>(`/api/stats/examples?${qs}`);
   },
 
   timeline: (
