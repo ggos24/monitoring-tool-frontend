@@ -309,6 +309,10 @@ export type SourceCount = {
   reach_score?: number | null;
   reach_tier?: number | null;
   reach_band?: ReachBand | null;
+  // Similarweb visits per month behind reach (Tier-1 outlets) and the
+  // month they describe ("YYYY-MM"); null for other domains.
+  monthly_visits?: number | null;
+  visits_month?: string | null;
   // Syndication front-end (yahoo/msn/aol — Decision 33): trust/reach
   // describe the platform, not the original publisher.
   is_aggregator?: boolean;
@@ -343,7 +347,8 @@ export type DomainScoringSignal = {
     | "wikipedia_rsp"
     | "tranco"
     | "dataforseo_ilr"
-    | "dataforseo_etv";
+    | "dataforseo_etv"
+    | "similarweb";
   dimension: "editorial_quality" | "traffic" | "authority";
   flag: string | null;
   raw_value: Record<string, unknown> | null;
