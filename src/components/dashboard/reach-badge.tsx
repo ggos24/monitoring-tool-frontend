@@ -87,11 +87,11 @@ export function ReachCell({
   });
 
   const cell = (
-    <span aria-label={label} className={cn("flex items-center gap-1.5", className)}>
+    <span aria-label={label} className={cn("flex items-center gap-1", className)}>
       <span className={cn(BADGE, clamped === null ? REACH_STYLES[0] : REACH_STYLES[clamped])}>
         {clamped ?? "—"}
       </span>
-      <span className="hidden w-10 font-mono text-[11px] text-text-secondary tabular-nums @[460px]:inline">
+      <span className="w-[30px] font-mono text-[11px] text-text-secondary tabular-nums">
         {typeof visits === "number" ? formatVisits(visits) : ""}
       </span>
     </span>
