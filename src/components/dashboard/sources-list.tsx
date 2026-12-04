@@ -84,7 +84,7 @@ export function SourcesList({
 
   return (
     <div
-      className="@container relative flex h-full min-h-0 flex-col bg-card p-5"
+      className="relative flex h-full min-h-0 flex-col bg-card p-5"
       data-refreshing={isPlaceholderData || undefined}
     >
       <RefreshLine active={isPlaceholderData} />
@@ -248,10 +248,8 @@ function SourceRow({
 }
 
 // Header and rows share these widths, so labels sit over their numbers.
-// Narrow panel: badge only (visits stay in the hover card); the outlet
-// name must keep its room.
-const REACH_COL =
-  "w-11 justify-center text-center @[460px]:w-[64px] @[460px]:justify-start @[460px]:text-left";
+// Badge (18px) + visits ("471M", 30px).
+const REACH_COL = "w-[52px]";
 const COUNT_COL = "w-16 text-right";
 const CHANGE_COL = "w-14 text-right";
 
