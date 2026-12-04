@@ -10,6 +10,7 @@ import {
   type StanceFilter,
 } from "@/lib/article-filters";
 import { ActiveFilters } from "@/components/dashboard/active-filters";
+import { ReachCell } from "@/components/dashboard/reach-badge";
 import { KickerLabel } from "@/components/ui/kicker-label";
 import { RefreshLine } from "@/components/ui/refresh-line";
 import { stagger } from "@/lib/motion";
@@ -83,7 +84,7 @@ export function SourcesList({
 
   return (
     <div
-      className="relative flex h-full min-h-0 flex-col bg-card p-5"
+      className="@container relative flex h-full min-h-0 flex-col bg-card p-5"
       data-refreshing={isPlaceholderData || undefined}
     >
       <RefreshLine active={isPlaceholderData} />
@@ -139,6 +140,10 @@ export function SourcesList({
                   count={s.count}
                   countryIso2={s.country_iso2 ?? null}
                   countryConfidence={s.country_confidence ?? null}
+                  reachTier={s.reach_tier ?? null}
+                  reachScore={s.reach_score ?? null}
+                  visits={s.monthly_visits ?? null}
+                  visitsMonth={s.visits_month ?? null}
                   previous={prevByDomain ? (prevByDomain.get(s.domain) ?? 0) : null}
                   prevLabel={win.prevLabel}
                   isActive={s.domain === selectedDomain}
@@ -159,6 +164,10 @@ function SourceRow({
   count,
   countryIso2,
   countryConfidence,
+  reachTier,
+  reachScore,
+  visits,
+  visitsMonth,
   previous,
   prevLabel,
   isActive,
@@ -170,6 +179,10 @@ function SourceRow({
   count: number;
   countryIso2: string | null;
   countryConfidence: CountryConfidence | null;
+  reachTier: number | null;
+  reachScore: number | null;
+  visits: number | null;
+  visitsMonth: string | null;
   previous: number | null;
   prevLabel: string;
   isActive: boolean;
@@ -213,6 +226,14 @@ function SourceRow({
             <span className="truncate">{domain}</span>
           </span>
           <span className="flex shrink-0 items-center gap-3">
+            <ReachCell
+              domain={domain}
+              tier={reachTier}
+              score={reachScore}
+              visits={visits}
+              visitsMonth={visitsMonth}
+              className={REACH_COL}
+            />
             <span className={cn(COUNT_COL, "font-mono text-xs font-medium text-foreground tabular-nums")}>
               {count}
             </span>
@@ -227,6 +248,10 @@ function SourceRow({
 }
 
 // Header and rows share these widths, so labels sit over their numbers.
+// Narrow panel: badge only (visits stay in the hover card); the outlet
+// name must keep its room.
+const REACH_COL =
+  "w-11 justify-center text-center @[460px]:w-[64px] @[460px]:justify-start @[460px]:text-left";
 const COUNT_COL = "w-16 text-right";
 const CHANGE_COL = "w-14 text-right";
 
@@ -237,6 +262,12 @@ function ColumnHeader({ showDelta }: { showDelta: boolean }) {
     <div className="mb-3 flex items-baseline justify-between gap-4 border-b border-border pb-2">
       <span className={cls}>Media</span>
       <span className="flex shrink-0 items-baseline gap-3">
+        <span
+          className={cn(cls, REACH_COL)}
+          title="Reach 0-5: how loud the outlet is, not how trustworthy. Number: visits per month (Similarweb)."
+        >
+          Reach
+        </span>
         <span className={cn(cls, COUNT_COL)}>Articles</span>
         {showDelta && (
           <span className={cn(cls, CHANGE_COL)} title="Change vs previous period">
