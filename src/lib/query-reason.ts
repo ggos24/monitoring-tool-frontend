@@ -98,8 +98,14 @@ export function explainQueryReason(
   }
 }
 
+/**
+ * Remove reasons say WHAT was wrong, so the weekly analysis can turn them
+ * into rule changes (backend docs/campaign/REVIEW.md §6).
+ */
 export const CORRECTION_REASONS = [
   { code: "off_topic", label: "Not about this query" },
+  { code: "adjacent", label: "Close, but not this query's angle" },
+  { code: "passing", label: "Topic only mentioned in passing" },
   { code: "not_ukraine", label: "Not about Ukraine" },
   { code: "duplicate", label: "Duplicate" },
   { code: "other", label: "Other" },

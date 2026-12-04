@@ -216,7 +216,7 @@ function CorrectionForm({
         aria-label="Comment"
         className={field}
         maxLength={1000}
-        placeholder="Comment (optional)"
+        placeholder="Why, in one sentence (teaches the query)"
         value={draft.note}
         onChange={(e) => onChange({ ...draft, note: e.target.value })}
       />
