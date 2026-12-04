@@ -210,6 +210,8 @@ export type QueryReason = {
 
 export type CorrectionReasonCode =
   | "off_topic"
+  | "adjacent"
+  | "passing"
   | "not_ukraine"
   | "better_fit"
   | "duplicate"
