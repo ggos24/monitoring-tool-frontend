@@ -98,8 +98,12 @@ export default function MonthlyReportPage() {
         <div className="report-head mb-6 flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
           <div>
             <div className="font-mono text-[11px] text-text-tertiary">
-              <Link href="/dashboards" className="transition-colors hover:text-foreground">
-                Dashboards
+              <Link href="/reports" className="transition-colors hover:text-foreground">
+                Reports
+              </Link>{" "}
+              /{" "}
+              <Link href="/reports/raw-data" className="transition-colors hover:text-foreground">
+                Raw data
               </Link>{" "}
               / Monthly report
             </div>

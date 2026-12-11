@@ -9,6 +9,7 @@ import { TopBar } from "@/components/dashboard/top-bar";
 import { Footer } from "@/components/dashboard/footer";
 import { DigestResultView, ReportDetail } from "@/components/reports/report-detail";
 import { ReportList } from "@/components/reports/report-list";
+import { ReportsNav } from "@/components/reports/reports-nav";
 import { GenerateReportForm } from "@/components/reports/generate-report-form";
 import { QuerySelector } from "@/components/dashboard/query-selector";
 import type { ScopeSelection, SegmentCondition } from "@/lib/types";
@@ -116,6 +117,9 @@ function ReportsInner() {
       />
       </div>
       <main className="mx-auto w-full max-w-[1440px] flex-1 px-5 py-6">
+        <div className="mb-4 print:hidden">
+          <ReportsNav active="summaries" />
+        </div>
         <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between print:hidden">
           <QuerySelector value={scope} onChange={setScope} className="w-full sm:w-80" />
           {scope !== null && !showForm && (

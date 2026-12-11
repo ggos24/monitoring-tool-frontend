@@ -192,7 +192,7 @@ export function Labelling({ editor, batchId, queryNumber, part }: Props) {
       {/* header: where am I */}
       <div className="space-y-3">
         <Link
-          href="/review"
+          href="/settings/review"
           className="inline-flex items-center gap-1.5 text-sm text-text-tertiary hover:text-foreground"
         >
           <ArrowLeft className="size-4" /> All tasks
@@ -238,7 +238,7 @@ export function Labelling({ editor, batchId, queryNumber, part }: Props) {
                     Keep going with more articles <ArrowRight className="size-4" />
                   </Link>
                 )}
-                <Link href="/review" className={SECONDARY}>
+                <Link href="/settings/review" className={SECONDARY}>
                   Back to all tasks
                 </Link>
               </div>

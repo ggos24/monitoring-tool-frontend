@@ -20,9 +20,7 @@ type NavItem = {
 
 const PRIMARY_NAV: NavItem[] = [
   { label: "Overview", href: "/", routable: true },
-  { label: "Dashboards", href: "/dashboards", routable: true },
   { label: "Reports", href: "/reports", routable: true, preserveScope: true },
-  { label: "Review", href: "/review", routable: true },
 ];
 
 export function TopBar({ scope }: { scope: ScopeParam | null }) {
