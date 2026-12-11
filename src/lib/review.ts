@@ -157,7 +157,7 @@ export const HOWTO_KEY = "u24-review-howto-hidden";
 
 /** Link to one task: a batch, one query, one part. */
 export function taskHref(batchId: number, query: number, part = 1): string {
-  return `/review?batch=${batchId}&query=${query}&part=${part}`;
+  return `/settings/review?batch=${batchId}&query=${query}&part=${part}`;
 }
 
 export function parseTask(params: { get(name: string): string | null }):

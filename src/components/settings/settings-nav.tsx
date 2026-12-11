@@ -2,7 +2,7 @@ import Link from "next/link";
 
 import { cn } from "@/lib/utils";
 
-type SettingsSection = "general" | "sources" | "advanced";
+type SettingsSection = "general" | "sources" | "review" | "advanced";
 
 const SETTINGS_SECTIONS: Array<{
   id: SettingsSection;
@@ -11,6 +11,7 @@ const SETTINGS_SECTIONS: Array<{
 }> = [
   { id: "general", label: "Queries", href: "/settings" },
   { id: "sources", label: "Sources", href: "/sources" },
+  { id: "review", label: "Review", href: "/settings/review" },
   { id: "advanced", label: "Advanced", href: "/settings/advanced" },
 ];
 

@@ -30,9 +30,10 @@ src/
   app/
     layout.tsx       # html.dark, font vars, <Providers>
     page.tsx         # Overview dashboard (/)
-    dashboards/      # /dashboards — list; /dashboards/monthly — monthly report (Overview panels read-only; Save as PDF = lib/report-pdf.ts: each block drawn as on screen, one page per block; NOT window.print() — in print the responsive layout collapses)
+    reports/         # /reports — AI summaries; /reports/raw-data — no-AI reports (was /dashboards, redirects); /reports/raw-data/monthly — monthly report (Overview panels read-only; Save as PDF = lib/report-pdf.ts: each block drawn as on screen, one page per block; NOT window.print() — in print the responsive layout collapses)
     sources/         # /sources — domain country override + future GDELT/GN/RSS/Firehose config
-    settings/        # /settings — topic CRUD, scheduler info
+    settings/        # /settings — topic CRUD, scheduler info; /settings/review — editors' review (was /review, redirects)
+    login/           # shared-password sign-in; gate = src/proxy.ts + lib/site-auth.ts, password in env SITE_PASSWORD (unset = gate off)
     api/admin/       # server-side proxies that inject X-Admin-Key (topics, country)
     globals.css      # @theme + dark tokens, all radii forced to 0
   lib/
@@ -71,11 +72,13 @@ From `DASHBOARD_DESIGN.md`:
 
 ## Backend connection
 
+- `SITE_PASSWORD=<value>` — one shared password for the whole site (server-only). `src/proxy.ts` sends pages without the `u24_site` cookie to `/login` and answers 401 on `/api/*` (admin proxies). Unset → no gate. Browser reads go straight to Railway and are NOT behind this gate: the backend's public read API stays open.
+
 - `NEXT_PUBLIC_API_URL=https://web-production-c3b4.up.railway.app` — base URL for browser-side reads. Required.
 - `ADMIN_API_KEY=<value>` — required for **any admin write** (topic create / AST edit / domain country override). Read **only** by Next.js route handlers under `src/app/api/admin/*` which inject it as `X-Admin-Key` before forwarding to the backend. **Never expose to the browser** (no `NEXT_PUBLIC_` prefix). Same value the FastAPI backend has in its `.env`. Without it, admin endpoints return HTTP 500 `"ADMIN_API_KEY not configured on the frontend server"`.
 - Local: both vars in `.env.local` (gitignored). Restart `npm run dev` after editing — Next reads env at boot.
 - Vercel: set in project settings → Environment Variables (Production + Preview + Development).
-- Backend CORS allows `http://localhost:3000` exactly + regex `https://.*\.vercel\.app`. If you change the local port or add a new origin, edit `../u24-pulse/app/main.py` and redeploy.
+- Backend CORS allows `http://localhost:3000` + `https://monitoring.unities.pro` exactly + regex `https://.*\.vercel\.app`. If you change the local port or add a new origin, edit `../u24-pulse/app/main.py` and redeploy.
 
 ## Admin-write pattern
 

@@ -5,10 +5,11 @@ import Link from "next/link";
 import { TopBar } from "@/components/dashboard/top-bar";
 import { Footer } from "@/components/dashboard/footer";
 import { KickerLabel } from "@/components/ui/kicker-label";
+import { ReportsNav } from "@/components/reports/reports-nav";
 
 const DASHBOARDS = [
   {
-    href: "/dashboards/monthly",
+    href: "/reports/raw-data/monthly",
     kicker: "Monthly",
     title: "Monthly report",
     text:
@@ -17,12 +18,17 @@ const DASHBOARDS = [
   },
 ];
 
-export default function DashboardsPage() {
+export default function RawDataPage() {
   return (
     <>
       <TopBar scope={null} />
       <main className="mx-auto w-full max-w-[1440px] flex-1 px-5 py-6">
-        <h1 className="mb-6 text-lg font-medium text-foreground">Dashboards</h1>
+        <div className="mb-4">
+          <ReportsNav active="raw-data" />
+        </div>
+        <p className="mb-6 text-xs text-text-tertiary">
+          Figures straight from the collected articles, with no AI summary.
+        </p>
         <ul className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
           {DASHBOARDS.map((d) => (
             <li key={d.href}>

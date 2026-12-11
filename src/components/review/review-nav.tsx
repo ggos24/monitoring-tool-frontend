@@ -5,9 +5,9 @@ import { cn } from "@/lib/utils";
 type Section = "articles" | "favorability" | "boundaries";
 
 const SECTIONS: Array<{ id: Section; label: string; href: string }> = [
-  { id: "articles", label: "Label articles", href: "/review" },
-  { id: "favorability", label: "Good or bad for Ukraine", href: "/review/favorability" },
-  { id: "boundaries", label: "Questions about the queries", href: "/review/boundaries" },
+  { id: "articles", label: "Label articles", href: "/settings/review" },
+  { id: "favorability", label: "Good or bad for Ukraine", href: "/settings/review/favorability" },
+  { id: "boundaries", label: "Questions about the queries", href: "/settings/review/boundaries" },
 ];
 
 export function ReviewNav({ active }: { active: Section }) {
