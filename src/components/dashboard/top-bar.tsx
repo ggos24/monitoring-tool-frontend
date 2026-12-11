@@ -72,7 +72,7 @@ export function TopBar({ scope }: { scope: ScopeParam | null }) {
       <div className="mx-auto grid h-full max-w-[1440px] grid-cols-[1fr_auto_1fr] items-center px-4 md:px-5">
         <div className="flex items-center gap-2">
           <div className="size-2 bg-success" aria-hidden />
-          <span className="font-mono text-sm text-foreground">u24-pulse</span>
+          <span className="font-mono text-sm text-foreground">U24-monitoring</span>
         </div>
 
         <nav className="hidden items-center gap-1 md:flex">

@@ -78,7 +78,7 @@ From `DASHBOARD_DESIGN.md`:
 - `ADMIN_API_KEY=<value>` — required for **any admin write** (topic create / AST edit / domain country override). Read **only** by Next.js route handlers under `src/app/api/admin/*` which inject it as `X-Admin-Key` before forwarding to the backend. **Never expose to the browser** (no `NEXT_PUBLIC_` prefix). Same value the FastAPI backend has in its `.env`. Without it, admin endpoints return HTTP 500 `"ADMIN_API_KEY not configured on the frontend server"`.
 - Local: both vars in `.env.local` (gitignored). Restart `npm run dev` after editing — Next reads env at boot.
 - Vercel: set in project settings → Environment Variables (Production + Preview + Development).
-- Backend CORS allows `http://localhost:3000` exactly + regex `https://.*\.vercel\.app`. If you change the local port or add a new origin, edit `../u24-pulse/app/main.py` and redeploy.
+- Backend CORS allows `http://localhost:3000` + `https://monitoring.unities.pro` exactly + regex `https://.*\.vercel\.app`. If you change the local port or add a new origin, edit `../u24-pulse/app/main.py` and redeploy.
 
 ## Admin-write pattern
 

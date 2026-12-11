@@ -45,7 +45,7 @@ function LoginForm() {
       <form onSubmit={submit} className="w-full max-w-sm border border-border bg-card p-6">
         <div className="flex items-center gap-2">
           <div className="size-2 bg-success" aria-hidden />
-          <span className="font-mono text-sm text-foreground">u24-pulse</span>
+          <span className="font-mono text-sm text-foreground">U24-monitoring</span>
         </div>
         <label htmlFor="site-password" className="mt-6 block font-mono text-[11px] uppercase tracking-[0.1em] text-text-tertiary">
           Password
